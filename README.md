@@ -1,4 +1,4 @@
-# sme-contract-redline-auditor (v1.0.0)
+# sme-contract-redline-auditor (v1.0.1)
 
 中小企业高频商业合同（采购/外包/代理/租赁）「霸王条款 + 人民币大小写金额一致性」签前排雷 Agent Skill（零第三方依赖，支持原生 `.docx`）。
 

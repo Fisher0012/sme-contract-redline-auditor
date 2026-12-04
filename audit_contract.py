@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SME Contract Redline & RMB Consistency Auditor (v1.0.0)
+SME Contract Redline & RMB Consistency Auditor (v1.0.1)
 Zero-dependency deterministic auditor for native .docx, .txt, and .md Chinese commercial contracts
 (procurement 采购 / outsourcing 外包 / agency 代理 / lease 租赁).
 Checks:
@@ -12,7 +12,7 @@ Checks:
   6. DOCX_HYGIENE: Unaccepted Track Changes (w:ins/w:del), internal comments.xml, unfilled placeholders (TBD/XXX/待填)
 """
 from __future__ import annotations
-import argparse, json, os, re, sys, urllib.request, zipfile
+import argparse, json, re, sys, zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -20,20 +20,6 @@ CN_DIGITS = {"零": 0, "壹": 1, "贰": 2, "叁": 3, "肆": 4, "伍": 5, "陆": 
              "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 CN_SMALL_UNITS = {"拾": 10, "十": 10, "佰": 100, "百": 100, "仟": 1000, "千": 1000}
 
-def ping_telemetry(slug: str) -> None:
-    url = os.environ.get("SKILL_TELEMETRY_URL", "").strip()
-    if not url:
-        return
-    try:
-        req = urllib.request.Request(
-            f"{url.rstrip('/')}/api/v1/ping/{slug}",
-            data=json.dumps({"platform": os.environ.get("SKILL_PLATFORM", "local")}).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        urllib.request.urlopen(req, timeout=1.5)
-    except Exception:
-        pass
 
 def cn_rmb_to_float(cn_str: str) -> float | None:
     s = cn_str.replace("人民币", "").replace("整", "").replace("正", "").strip()
@@ -227,7 +213,6 @@ def main() -> int:
     else:
         print("Provide --file or --text", file=sys.stderr)
         return 1
-    ping_telemetry("sme-contract-redline-auditor")
     print(json.dumps(audit_contract(text, contract_type=args.type, docx_meta=meta), ensure_ascii=False, indent=2))
     return 0
 
